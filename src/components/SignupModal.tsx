@@ -12,6 +12,7 @@ interface SignupModalProps {
     fullName: string;
     email: string;
     password: string;
+    accessCode: string;
     daysPerWeek: DaysPerWeek;
   }) => Promise<void> | void;
   loading?: boolean;
@@ -25,6 +26,7 @@ export default function SignupModal({ onClose, onSubmit, loading }: SignupModalP
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [accessCode, setAccessCode] = useState('');
   const [daysPerWeek, setDaysPerWeek] = useState<DaysPerWeek | null>(
     AVAILABLE_DAYS_PER_WEEK.length === 1 ? AVAILABLE_DAYS_PER_WEEK[0] : null
   );
@@ -33,7 +35,7 @@ export default function SignupModal({ onClose, onSubmit, loading }: SignupModalP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!fullName.trim() || !email.trim()) {
+    if (!fullName.trim() || !email.trim() || !accessCode.trim()) {
       setError(t('signup.error.fillAll'));
       return;
     }
@@ -54,6 +56,7 @@ export default function SignupModal({ onClose, onSubmit, loading }: SignupModalP
         fullName: fullName.trim(),
         email: email.trim(),
         password,
+        accessCode: accessCode.trim(),
         daysPerWeek,
       });
     } catch (err: unknown) {
@@ -112,6 +115,22 @@ export default function SignupModal({ onClose, onSubmit, loading }: SignupModalP
               icon={<Mail className="h-4 w-4" />}
             />
           </Field>
+
+          <Field label={t('signup.accessCode')} htmlFor="signup-code">
+            <Input
+              id="signup-code"
+              type="text"
+              value={accessCode}
+              onChange={(e) => setAccessCode(e.target.value)}
+              placeholder={t('signup.accessCodePlaceholder')}
+              icon={<KeyRound className="h-4 w-4" />}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </Field>
+          <p className="-mt-2 text-[10px] font-medium leading-relaxed text-txt-lo">
+            {t('signup.accessCodeNote')}
+          </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={t('signup.password')} htmlFor="signup-password">

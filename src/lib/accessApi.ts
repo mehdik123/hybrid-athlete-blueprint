@@ -27,6 +27,28 @@ export async function fetchAccessStatus(): Promise<{ hasAccess: boolean; isAdmin
   return { hasAccess: body.hasAccess === true, isAdmin: body.isAdmin === true };
 }
 
+/** Creates the Firebase account only after the access code is proven valid. */
+export async function registerWithAccessCode(opts: {
+  email: string;
+  password: string;
+  code: string;
+  fullName?: string;
+  daysPerWeek: 3 | 4 | 5;
+}): Promise<void> {
+  const res = await fetch('/api/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: opts.email,
+      password: opts.password,
+      code: opts.code,
+      fullName: opts.fullName ?? '',
+      daysPerWeek: opts.daysPerWeek,
+    }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+}
+
 export async function redeemAccessCode(code: string): Promise<void> {
   const headers = await authHeader();
   const res = await fetch('/api/redeem-code', {

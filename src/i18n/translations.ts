@@ -236,6 +236,21 @@ export const translations: Translations = {
         en: 'Your email will be used as your username',
         ar: 'الإيميل ديالك غادي يتستعمل بحال اسم المستخدم'
     },
+    'signup.accessCode': {
+        en: 'Access code',
+        ar: 'كود الدخول',
+        fr: 'Code d’accès',
+    },
+    'signup.accessCodePlaceholder': {
+        en: 'From your Gumroad email',
+        ar: 'من إيميل Gumroad',
+        fr: 'Dans ton email Gumroad',
+    },
+    'signup.accessCodeNote': {
+        en: 'You need a purchase code to create an account. No code = no account.',
+        ar: 'خاصك كود الشراء باش تصاوب حساب. بلا كود ما كاينش حساب.',
+        fr: 'Un code d’achat est obligatoire pour créer un compte.',
+    },
     'signup.password': {
         en: 'Password',
         ar: 'كلمة السر'

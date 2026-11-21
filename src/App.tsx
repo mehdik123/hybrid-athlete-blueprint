@@ -34,6 +34,7 @@ import {
 } from './components/ui';
 import { useAccess } from './hooks/useAccess';
 import AccessCodeScreen from './components/AccessCodeScreen';
+import { registerWithAccessCode } from './lib/accessApi';
 import { listVariants } from './design/motion';
 import { motion } from 'framer-motion';
 
@@ -44,7 +45,7 @@ const LockedWeekModal = lazy(() => import('./components/LockedWeekModal'));
 
 function App() {
   const navigate = useNavigate();
-  const { user, profile, signUp, loading } = useAuth();
+  const { user, profile, signIn, loading } = useAuth();
   const { t } = useLanguage();
   const access = useAccess();
 
@@ -141,43 +142,39 @@ function App() {
     fullName,
     email,
     password,
+    accessCode,
     daysPerWeek,
   }: {
     fullName: string;
     email: string;
     password: string;
+    accessCode: string;
     daysPerWeek: DaysPerWeek;
   }) => {
     setIsSubmitting(true);
     try {
       setSignupDaysPerWeek(daysPerWeek);
 
-      const { data, error } = await signUp(email, password, {
-        full_name: fullName,
-        days_per_week: daysPerWeek,
+      // Account is created on the server only after the access code checks out.
+      await registerWithAccessCode({
+        email,
+        password,
+        code: accessCode,
+        fullName,
+        daysPerWeek,
       });
-
+      const { error } = await signIn(email, password);
       if (error) throw error;
 
-      const newUserId = data?.user?.id;
-      if (newUserId) {
-        ensureLocalProgram(newUserId, daysPerWeek);
-        setProgramState(getLocalProgramState(newUserId, daysPerWeek));
-      }
-
+      await access.refresh();
       setShowSignupForm(false);
       setShowAuthChoice(false);
       setView('workouts');
-
-      if (!data?.session) {
-        alert(t('signup.success.message'));
-        navigate('/login/returning');
-      }
     } catch (err: any) {
       console.error('Signup error:', err);
       const message: string = err?.message ?? '';
 
-      if (/already\s*(registered|exists)|user\s*already/i.test(message)) {
+      if (/already\s*(registered|exists)|user\s*already|Log in instead/i.test(message)) {
         alert(t('signup.error.alreadyRegistered'));
         setShowSignupForm(false);
         navigate('/login/returning');
@@ -186,7 +183,8 @@ function App() {
         setShowSignupForm(false);
         navigate('/login/returning');
       } else {
-        alert(message || 'Signup failed. Please try again.');
+        // Surface invalid-code errors inside the modal, not as a blocking alert.
+        throw err instanceof Error ? err : new Error(message || 'Signup failed. Please try again.');
       }
     } finally {
       setIsSubmitting(false);

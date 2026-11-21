@@ -1,12 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { FieldValue } from 'firebase-admin/firestore';
 import { json, readBody, requireUser } from './_lib/auth.js';
-import { adminDb } from './_lib/firebaseAdmin.js';
 import {
   ALREADY_USED,
   hasAccessFlag,
   normalizeCode,
-  verifyGumroadLicense,
+  redeemCodeForUser,
+  resolveCodeSource,
 } from './_lib/access.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -32,51 +31,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
 
-    const db = adminDb();
-    const redeemedRef = db.doc(`redeemed_codes/${code}`);
-    const manualRef = db.doc(`access_codes/${code}`);
-
-    const source = await (async (): Promise<'manual' | 'gumroad' | null> => {
-      const manual = await manualRef.get();
-      if (manual.exists) {
-        if (manual.data()?.disabled === true) return null;
-        return 'manual';
-      }
-      if (await verifyGumroadLicense(raw.trim())) return 'gumroad';
-      return null;
-    })();
-
+    const source = await resolveCodeSource(raw);
     if (!source) {
       json(res, 400, { error: 'This code is not valid.' });
       return;
     }
 
     try {
-      await db.runTransaction(async (tx) => {
-        const already = await tx.get(redeemedRef);
-        if (already.exists) {
-          const owner = already.data()?.uid as string | undefined;
-          if (owner && owner !== user.uid) {
-            throw new Error('ALREADY_USED');
-          }
-        } else {
-          tx.set(redeemedRef, {
-            uid: user.uid,
-            email: user.email,
-            source,
-            redeemedAt: FieldValue.serverTimestamp(),
-          });
-        }
-        tx.set(
-          db.doc(`users/${user.uid}`),
-          {
-            hasAccess: true,
-            email: user.email,
-            grantedAt: FieldValue.serverTimestamp(),
-            source,
-          },
-          { merge: true }
-        );
+      await redeemCodeForUser({
+        uid: user.uid,
+        email: user.email,
+        rawCode: raw,
+        source,
       });
     } catch (err) {
       if (err instanceof Error && err.message === 'ALREADY_USED') {

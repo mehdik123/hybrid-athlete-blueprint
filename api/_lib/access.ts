@@ -97,3 +97,89 @@ export async function verifyGumroadLicense(licenseKey: string): Promise<boolean>
     purchase?.disputed !== true
   );
 }
+
+export type CodeSource = 'manual' | 'gumroad';
+
+/** Returns the code source if it is valid and not disabled. Does not check redemption. */
+export async function resolveCodeSource(
+  raw: string
+): Promise<CodeSource | null> {
+  const code = normalizeCode(raw);
+  if (!code) return null;
+
+  const manual = await adminDb().doc(`access_codes/${code}`).get();
+  if (manual.exists) {
+    if (manual.data()?.disabled === true) return null;
+    return 'manual';
+  }
+  if (await verifyGumroadLicense(raw.trim())) return 'gumroad';
+  return null;
+}
+
+/** Atomically mark a code as used and grant hasAccess to uid. */
+export async function redeemCodeForUser(opts: {
+  uid: string;
+  email: string | null;
+  rawCode: string;
+  source: CodeSource;
+}): Promise<void> {
+  const code = normalizeCode(opts.rawCode);
+  const db = adminDb();
+  const redeemedRef = db.doc(`redeemed_codes/${code}`);
+
+  await db.runTransaction(async (tx) => {
+    const already = await tx.get(redeemedRef);
+    if (already.exists) {
+      const owner = already.data()?.uid as string | undefined;
+      if (owner && owner !== opts.uid) {
+        throw new Error('ALREADY_USED');
+      }
+    } else {
+      tx.set(redeemedRef, {
+        uid: opts.uid,
+        email: opts.email,
+        source: opts.source,
+        redeemedAt: FieldValue.serverTimestamp(),
+      });
+    }
+    tx.set(
+      db.doc(`users/${opts.uid}`),
+      {
+        hasAccess: true,
+        email: opts.email,
+        grantedAt: FieldValue.serverTimestamp(),
+        source: opts.source,
+      },
+      { merge: true }
+    );
+  });
+}
+
+const REGISTER_WINDOW_MS = 60 * 60 * 1000;
+const REGISTER_MAX_PER_WINDOW = 10;
+
+/** Soft IP throttle for public register. Fail-open if Firestore write fails. */
+export async function assertRegisterRateLimit(ip: string): Promise<boolean> {
+  const safe = (ip || 'unknown').replace(/[^a-zA-Z0-9._:-]/g, '_').slice(0, 80);
+  const ref = adminDb().doc(`rate_limits/register_${safe}`);
+  try {
+    const allowed = await adminDb().runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const now = Date.now();
+      const data = snap.data() as { windowStart?: number; count?: number } | undefined;
+      const windowStart = data?.windowStart ?? now;
+      const count = data?.count ?? 0;
+      if (now - windowStart > REGISTER_WINDOW_MS) {
+        tx.set(ref, { windowStart: now, count: 1, ip: safe });
+        return true;
+      }
+      if (count >= REGISTER_MAX_PER_WINDOW) return false;
+      tx.set(ref, { windowStart, count: count + 1, ip: safe }, { merge: true });
+      return true;
+    });
+    return allowed;
+  } catch (err) {
+    console.error('[rate-limit] register check failed:', err);
+    return true;
+  }
+}
