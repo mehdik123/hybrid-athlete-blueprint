@@ -19,8 +19,9 @@ import type { WeekStatus, ProgramState, CloudSet } from './workoutService';
  *  - Week N+1 unlocks only when EVERY set of EVERY exercise across ALL days of
  *    week N has been logged.
  *  - Per exercise (day-scoped): mismatched sets → copy best set; matched sets
- *    climb 8→10→12→14 (+2), then reset to 8 and add the exercise jump.
- *  - Barbell / Smith loads are total on the bar; dumbbells are one side.
+ *    climb 8→10→12 (+2), then reset to 8 and add the exercise jump.
+ *  - Barbell / Smith loads are total on the bar (a +10 jump is +5 each side);
+ *    dumbbells are one side.
  */
 
 const DELOAD_LOAD_FACTOR = 0.6;

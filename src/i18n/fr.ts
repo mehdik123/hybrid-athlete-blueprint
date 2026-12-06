@@ -274,7 +274,7 @@ export const frenchTranslations: Record<string, string> = {
         'RPE 10 : effort maximal. RPE 8 : tu pourrais faire 2 reps de plus. RPE 7 : exigeant mais fluide.',
     'workout.progressive_overload.title': 'Surcharge progressive',
     'workout.progressive_overload.description':
-        'Aligne d’abord toutes les séries. Puis +2 reps (8→10→12→14). À 14, retour à 8 et ajoute le saut. Barres : total. Haltères : un côté.',
+        'Aligne d’abord toutes les séries. Puis +2 reps (8→10→12). À 12, retour à 8 et ajoute le saut. Barres : total sur la barre, donc +10 kg = +5 kg de chaque côté. Haltères : un côté.',
     'workout.rest.description': 'Repose-toi entre les séries pour récupérer ton énergie.',
 
     // Phases
@@ -315,6 +315,8 @@ export const frenchTranslations: Record<string, string> = {
     'log.update': 'Mettre à jour',
     'log.done': 'Fait',
     'log.weightHint.barTotal': 'Saisis le poids total sur la barre (les deux côtés).',
+    'log.weightHint.barTotalJump':
+        'Saisis le poids total sur la barre (les deux côtés). Prochain saut : +{jump} kg, soit +{side} kg de chaque côté.',
     'log.weightHint.dumbbellEach': 'Saisis le poids d’un haltère (un côté).',
     'log.weightHint.bodyweight': '0 kg = poids du corps. Ajoute des kg seulement avec charge additionnelle.',
     'log.noData': 'Saisis des reps ou une charge avant d\u2019enregistrer.',
@@ -336,7 +338,7 @@ export const frenchTranslations: Record<string, string> = {
         'Tes charges et reps ont été mises à jour. La semaine {week} est prête.',
     'unlock.whatChanged': 'Ce qui change cette semaine',
     'unlock.point1': 'Objectifs recalculés à partir des séries enregistrées',
-    'unlock.point2': 'Séries alignées : +2 reps (8→10→12→14), puis retour à 8 avec un saut de charge',
+    'unlock.point2': 'Séries alignées : +2 reps (8→10→12), puis retour à 8 avec un saut de charge',
     'unlock.point3': 'Enregistre chaque série cette semaine pour débloquer la suivante',
     'unlock.finalTitle': 'Programme terminé',
     'unlock.finalMessage':

@@ -12,7 +12,7 @@ import { getYouTubeThumbnails } from '../lib/youtube';
 import { toast } from 'sonner';
 import { Button } from './ui';
 import { isDeloadWeek } from '../data/programConfig';
-import { allowsLoggedWeight, getWeightEntryMode } from '../data/exerciseProgression';
+import { allowsLoggedWeight, getWeightEntryMode, getWeightJumpKg } from '../data/exerciseProgression';
 
 interface ExerciseCardNewProps {
   exercise: Exercise;
@@ -37,9 +37,13 @@ export default function ExerciseCardNew({
   const isCalisthenics = exercise.type === 'calisthenics';
   const showWeight = allowsLoggedWeight(exercise);
   const weightMode = getWeightEntryMode(exercise);
+  // Bar loads are the total on the bar, so a jump is split across both sides.
+  const barJumpKg = weightMode === 'bar_total' ? getWeightJumpKg(exercise) : 0;
   const weightHint =
     weightMode === 'bar_total'
-      ? t('log.weightHint.barTotal')
+      ? barJumpKg > 0
+        ? t('log.weightHint.barTotalJump', { jump: barJumpKg, side: barJumpKg / 2 })
+        : t('log.weightHint.barTotal')
       : weightMode === 'dumbbell_each'
         ? t('log.weightHint.dumbbellEach')
         : weightMode === 'bodyweight'

@@ -7,9 +7,11 @@ export type DumbbellJumpKg = 1 | 2 | 2.5;
 
 export const DEFAULT_DUMBBELL_JUMP: DumbbellJumpKg = 2.5;
 
-/** Rep ladder: 8 → 10 → 12 → 14, then reset to 8 + weight jump. Never prescribe 15+. */
-export const REP_LADDER = [8, 10, 12, 14] as const;
+/** Rep ladder: 8 → 10 → 12, then reset to 8 + weight jump. Never prescribe 13+. */
+export const REP_LADDER = [8, 10, 12] as const;
 export const RESET_REPS = 8;
+/** Top of the ladder: matching this on every set triggers the weight jump. */
+export const REP_CAP = 12;
 
 export interface LoggedProgressSet {
   reps: number;
@@ -115,6 +117,11 @@ function jumpFor(exercise: Exercise, dumbbellJump: DumbbellJumpKg): number {
   return rule.jumpKg;
 }
 
+/** Weight added when an exercise resets to 8 reps (total bar load for barbells). */
+export function getWeightJumpKg(exercise: Exercise): number {
+  return jumpFor(exercise, DEFAULT_DUMBBELL_JUMP);
+}
+
 /**
  * Progressive overload for one exercise → next week's uniform targets.
  * Same movement on two days is two separate logs (caller passes day-scoped sets).
@@ -170,7 +177,7 @@ export function computeNextTarget(
   const matchedWeight = weightOf(working[0]);
   const atZeroBw = rule.bodyweight && matchedWeight <= 0;
 
-  const shouldReset = matchedReps >= 13;
+  const shouldReset = matchedReps >= REP_CAP;
   if (shouldReset) {
     let nextWeight = matchedWeight;
     if (rule.neverAddLoad) {
@@ -187,7 +194,7 @@ export function computeNextTarget(
     };
   }
 
-  const nextReps = Math.min(matchedReps + 2, 14);
+  const nextReps = Math.min(matchedReps + 2, REP_CAP);
   return {
     reps: nextReps,
     weight: rule.bodyweight && matchedWeight <= 0 ? null : matchedWeight,

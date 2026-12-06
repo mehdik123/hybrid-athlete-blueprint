@@ -1008,9 +1008,9 @@ export const translations: Translations = {
         ar: 'الحمل التدريجي (Progression)'
     },
     'workout.progressive_overload.description': {
-        en: 'Match all sets first. Then add 2 reps (8→10→12→14). At 14, reset to 8 and add the exercise jump. Barbells: total on the bar. Dumbbells: one side.',
-        ar: 'سالي كل السيت بنفس الثقل والتكرارات. من بعد زيد 2 تكرارات (8→10→12→14). من 14 رجع لـ 8 وزيد الثقل. البار: المجموع. الدامبل: جهة وحدة.',
-        fr: 'Aligne d’abord toutes les séries. Puis +2 reps (8→10→12→14). À 14, retour à 8 et ajoute le saut. Barres : total. Haltères : un côté.',
+        en: 'Match all sets first. Then add 2 reps (8→10→12). At 12, reset to 8 and add the exercise jump. Barbells: total on the bar, so a +10 jump means +5 each side. Dumbbells: one side.',
+        ar: 'سالي كل السيت بنفس الثقل والتكرارات. من بعد زيد 2 تكرارات (8→10→12). من 12 رجع لـ 8 وزيد الثقل. البار: المجموع، يعني +10 كغ هي +5 كغ فكل جهة. الدامبل: جهة وحدة.',
+        fr: 'Aligne d’abord toutes les séries. Puis +2 reps (8→10→12). À 12, retour à 8 et ajoute le saut. Barres : total sur la barre, donc +10 kg = +5 kg de chaque côté. Haltères : un côté.',
     },
     'workout.rest.description': {
         en: 'Rest between sets to recover your energy.',
@@ -1061,6 +1061,11 @@ export const translations: Translations = {
         ar: 'دخل مجموع الثقل فالبار (الجيهتين).',
         fr: 'Saisis le poids total sur la barre (les deux côtés).',
     },
+    'log.weightHint.barTotalJump': {
+        en: 'Enter the total weight on the bar (both sides). Next jump: +{jump} kg, which is +{side} kg each side.',
+        ar: 'دخل مجموع الثقل فالبار (الجيهتين). الزيادة الجاية: +{jump} كغ، يعني +{side} كغ فكل جهة.',
+        fr: 'Saisis le poids total sur la barre (les deux côtés). Prochain saut : +{jump} kg, soit +{side} kg de chaque côté.',
+    },
     'log.weightHint.dumbbellEach': {
         en: 'Enter the weight of one dumbbell (one side).',
         ar: 'دخل ثقل دامبل واحد (جهة وحدة).',
@@ -1098,9 +1103,9 @@ export const translations: Translations = {
         fr: 'Objectifs recalculés à partir des séries enregistrées',
     },
     'unlock.point2': {
-        en: 'Matched sets: +2 reps (8→10→12→14), then reset to 8 with a weight jump',
-        ar: 'إلا تطابقت السيت: +2 تكرارات (8→10→12→14)، من بعد رجوع لـ 8 مع زيادة الثقل',
-        fr: 'Séries alignées : +2 reps (8→10→12→14), puis retour à 8 avec un saut de charge',
+        en: 'Matched sets: +2 reps (8→10→12), then reset to 8 with a weight jump',
+        ar: 'إلا تطابقت السيت: +2 تكرارات (8→10→12)، من بعد رجوع لـ 8 مع زيادة الثقل',
+        fr: 'Séries alignées : +2 reps (8→10→12), puis retour à 8 avec un saut de charge',
     },
     'unlock.point3': {
         en: 'Log every set this week to unlock the next',
