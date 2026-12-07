@@ -8,10 +8,13 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    // `npm run dev` has no API server, so /api goes to the deployed Vercel functions.
+    // Set API_PROXY_TARGET=http://127.0.0.1:3000 when running `vercel dev` instead.
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:3000',
+        target: process.env.API_PROXY_TARGET || 'https://hybrid-athlete-blueprint.vercel.app',
         changeOrigin: true,
+        secure: true,
       },
     },
   },
