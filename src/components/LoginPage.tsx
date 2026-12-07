@@ -40,14 +40,21 @@ export default function LoginPage() {
       const result = await Promise.race([signIn(email, password), timeout]);
 
       if (result.error) {
-        setError(t('login.error'));
+        const msg = result.error.message ?? '';
+        const code = result.error.code ?? '';
+        if (/network|connection|fetch/i.test(`${code} ${msg}`)) {
+          setError(t('login.networkError'));
+        } else {
+          setError(t('login.error'));
+        }
         setLoading(false);
         return;
       }
 
       window.location.href = '/';
-    } catch {
-      setError(t('login.error'));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      setError(/timeout/i.test(msg) ? t('login.timeout') : t('login.networkError'));
       setLoading(false);
     }
   };

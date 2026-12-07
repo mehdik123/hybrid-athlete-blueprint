@@ -62,6 +62,7 @@ function toAuthUser(fb: FirebaseUser, meta?: { full_name?: string; days_per_week
 function mapAuthError(err: unknown): AuthErrorLike {
   const e = err as { code?: string; message?: string };
   const code = e.code ?? '';
+  const message = e.message ?? '';
   if (code === 'auth/email-already-in-use') {
     return { message: 'User already registered', code };
   }
@@ -74,7 +75,16 @@ function mapAuthError(err: unknown): AuthErrorLike {
   if (code === 'auth/too-many-requests') {
     return { message: 'Too many attempts. Try again later.', code };
   }
-  return { message: e.message || 'Authentication failed', code };
+  if (
+    code === 'auth/network-request-failed' ||
+    /ERR_CONNECTION|Failed to fetch|NetworkError|network/i.test(`${code} ${message}`)
+  ) {
+    return {
+      message: 'Network error. Check your connection, VPN, or ad blocker, then try again.',
+      code: code || 'auth/network-request-failed',
+    };
+  }
+  return { message: message || 'Authentication failed', code };
 }
 
 export const useAuth = () => {

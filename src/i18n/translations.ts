@@ -151,6 +151,16 @@ export const translations: Translations = {
         ar: 'الإيميل أو كلمة السر غلط.',
         fr: 'E-mail ou mot de passe incorrect.',
     },
+    'login.networkError': {
+        en: 'Network error. Check your connection, VPN, or ad blocker, then try again.',
+        ar: 'مشكل فالشبكة. تشيك على الإنترنت، VPN ولا ad blocker، وعاود حاول.',
+        fr: 'Erreur réseau. Vérifie ta connexion, ton VPN ou ton bloqueur de pubs, puis réessaie.',
+    },
+    'login.timeout': {
+        en: 'Login timed out. Check your connection and try again.',
+        ar: 'تسجيل الدخول طال بزاف. تشيك على الإنترنت وعاود حاول.',
+        fr: 'Connexion trop lente. Vérifie ton réseau et réessaie.',
+    },
     'login.emailRequired': {
         en: 'Enter your email to reset the password.',
         ar: 'دخل الإيميل باش تعاود كلمة السر.',
